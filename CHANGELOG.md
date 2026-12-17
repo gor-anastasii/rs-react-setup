@@ -1,1 +1,43 @@
 # Decision log — Character Catalog (Task 2)
+
+## Architecture Decisions
+
+#### Router
+
+- **Decision:** Use TanStack Router.
+- **Reason:** It provides type-safe routing, nested routes, dynamic route parameters, and URL search parameters. These features support the application's master-detail layout and URL-synchronized state.
+
+#### Route organization
+
+- **Decision:** Use file-based routing.
+- **Reason:** Explore a different approach to route organization, focusing on filesystem-based route definitions and automatic route tree generation with type-safe route definitions.
+
+#### URL schema
+
+- **Decision:** Use a dynamic path parameter for the selected character ID. Store pagination and search state in query parameters.
+- **Examples:**
+  - `/characters?page=1`
+  - `/characters?page=2`
+  - `/characters?page=1&search=rick`
+  - `/characters/42?page=1&search=rick`
+  - `/about`
+- **Reason:** The character ID identifies a specific resource, while query parameters preserve the list state. This supports direct links to character details and preserves pagination and search when opening or closing the detail view.
+
+#### E2E test organization
+
+- **Decision:** Organize Playwright tests by user scenario.
+- **Planned structure:**
+  - `pagination.spec.ts`
+  - `search.spec.ts`
+  - `character-details.spec.ts`
+  - `about.spec.ts`
+  - `not-found.spec.ts`
+- **Reason:** Scenario-based organization makes tests easier to understand, maintain, and run independently. Shared actions can be extracted into helper functions when duplication appears.
+
+### Planned
+
+- Configure TanStack Router with file-based routing.
+- Implement nested routes and the master-detail layout.
+- Implement URL-synchronized pagination and search.
+- Add unit tests with Vitest and React Testing Library.
+- Add end-to-end tests with Playwright.
