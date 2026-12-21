@@ -1,3 +1,7 @@
+import CharacterCard from '../components/CharacterCard';
+import Pagination from '../components/Pagination';
+import { useCharacters } from '../hooks/useCharacters';
+
 type CharactersPageProps = {
   page: number;
   search: string;
@@ -6,18 +10,27 @@ type CharactersPageProps = {
 };
 
 function CharactersPage({ page, search, onPageChange, onSearchChange }: CharactersPageProps) {
+  const { characters, totalPages, loading, error } = useCharacters(page, search);
+
   return (
     <div>
-      <p>Current page: {page}</p>
-      <p>Search: {search}</p>
-
       <input
         value={search}
         onChange={(event) => onSearchChange(event.target.value)}
         placeholder="Search characters"
       />
 
-      <button onClick={() => onPageChange(page + 1)}>Next page</button>
+      <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
+
+      {loading && <p>Loading...</p>}
+      {error && <p>Error: {error}</p>}
+      {!loading && !error && characters.length === 0 && <p>Nothing found</p>}
+
+      <section>
+        {characters.map((character) => (
+          <CharacterCard key={character.id} character={character} page={page} search={search} />
+        ))}
+      </section>
     </div>
   );
 }

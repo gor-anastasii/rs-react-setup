@@ -7,6 +7,7 @@ export const Route = createFileRoute('/characters/$characterId')({
 
 function CharacterRoute() {
   const { characterId } = Route.useParams();
+  const { page, search } = Route.useSearch();
 
-  return <CharacterPage characterId={Number(characterId)} />;
+  return <CharacterPage characterId={Number(characterId)} page={page ?? 1} search={search} />;
 }
