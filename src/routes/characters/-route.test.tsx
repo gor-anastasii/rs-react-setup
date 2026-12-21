@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   Outlet,
   RouterProvider,
@@ -10,6 +10,25 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { validateCharacterSearch } from './route';
+import { routeTree } from '../../routeTree.gen';
+
+vi.mock('../../pages/CharactersPage', () => ({
+  default: (props: {
+    page: number;
+    search: string;
+    onPageChange: (page: number) => void;
+    onSearchChange: (search: string) => void;
+  }) => (
+    <div>
+      <button onClick={() => props.onPageChange(props.page + 1)}>Next</button>
+      <input
+        placeholder="Search characters"
+        value={props.search}
+        onChange={(event) => props.onSearchChange(event.target.value)}
+      />
+    </div>
+  ),
+}));
 
 describe('validateCharacterSearch', () => {
   it('parses a valid page and keeps the search string', () => {
@@ -48,7 +67,7 @@ describe('validateCharacterSearch', () => {
   });
 });
 
-function createTestRouter(initialUrl: string) {
+function createRedirectTestRouter(initialUrl: string) {
   const rootRoute = createRootRoute({
     component: () => <Outlet />,
   });
@@ -71,17 +90,17 @@ function createTestRouter(initialUrl: string) {
     component: () => <div>Characters list</div>,
   });
 
-  const routeTree = rootRoute.addChildren([charactersRoute]);
+  const redirectRouteTree = rootRoute.addChildren([charactersRoute]);
 
   return createRouter({
-    routeTree,
+    routeTree: redirectRouteTree,
     history: createMemoryHistory({ initialEntries: [initialUrl] }),
   });
 }
 
 describe('characters route redirects', () => {
   it('redirects /characters to /characters?page=1', async () => {
-    const router = createTestRouter('/characters');
+    const router = createRedirectTestRouter('/characters');
     await router.load();
 
     render(<RouterProvider router={router} />);
@@ -95,7 +114,7 @@ describe('characters route redirects', () => {
   });
 
   it('redirects /characters?search=rick to /characters?page=1&search=rick', async () => {
-    const router = createTestRouter('/characters?search=rick');
+    const router = createRedirectTestRouter('/characters?search=rick');
     await router.load();
 
     render(<RouterProvider router={router} />);
@@ -111,7 +130,7 @@ describe('characters route redirects', () => {
   });
 
   it('does not redirect /characters?page=2&search=rick', async () => {
-    const router = createTestRouter('/characters?page=2&search=rick');
+    const router = createRedirectTestRouter('/characters?page=2&search=rick');
     await router.load();
 
     render(<RouterProvider router={router} />);
@@ -121,5 +140,52 @@ describe('characters route redirects', () => {
       search: 'rick',
     });
     expect(screen.getByText('Characters list')).toBeInTheDocument();
+  });
+});
+
+function createLayoutTestRouter(initialUrl: string) {
+  return createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: [initialUrl] }),
+  });
+}
+
+describe('CharactersLayout navigation', () => {
+  it('changes page while preserving search', async () => {
+    const router = createLayoutTestRouter('/characters?page=2&search=rick');
+    await router.load();
+
+    render(<RouterProvider router={router} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /next/iu }));
+
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({
+        page: 3,
+        search: 'rick',
+      });
+    });
+
+    expect(router.state.location.pathname).toBe('/characters');
+  });
+
+  it('resets page to 1 when search changes', async () => {
+    const router = createLayoutTestRouter('/characters?page=2&search=rick');
+    await router.load();
+
+    render(<RouterProvider router={router} />);
+
+    fireEvent.change(screen.getByPlaceholderText('Search characters'), {
+      target: { value: 'morty' },
+    });
+
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({
+        page: 1,
+        search: 'morty',
+      });
+    });
+
+    expect(router.state.location.pathname).toBe('/characters');
   });
 });
