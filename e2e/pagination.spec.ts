@@ -1,5 +1,4 @@
-import { test, expect } from '@playwright/test';
-
+import { test, expect } from './fixtures';
 test('user can navigate between character pages', async ({ page }) => {
   await page.goto('/characters?page=1');
 
