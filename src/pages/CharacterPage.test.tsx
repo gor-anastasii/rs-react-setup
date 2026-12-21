@@ -47,8 +47,6 @@ async function renderPage(props: PageProps = {}) {
     component: () => <Outlet />,
   });
 
-  // Целевой маршрут Close-ссылки. validateSearch нужен, чтобы Link
-  // на /characters принимал search={{ page, search }} и клал их в URL.
   const charactersRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/characters',
@@ -93,7 +91,11 @@ describe('CharacterPage rendering states', () => {
 
     await renderPage();
 
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Finding this character...',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('shows error message', async () => {
@@ -101,56 +103,85 @@ describe('CharacterPage rendering states', () => {
 
     await renderPage();
 
-    expect(screen.getByText(/Not found/u)).toBeInTheDocument();
-    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Not found');
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Character not found',
+      }),
+    ).toBeInTheDocument();
+
+    expect(screen.queryByText('Finding this character...')).not.toBeInTheDocument();
   });
 
-  it('shows character name, image, status and species', async () => {
+  it('shows character details on success', async () => {
     mockedUseCharacter.mockReturnValue(makeHookResult({ character: mockCharacter }));
 
     await renderPage();
 
     expect(screen.getByText('Rick Sanchez')).toBeInTheDocument();
+
     const img = screen.getByAltText('Rick Sanchez');
+
     expect(img).toHaveAttribute('src', mockCharacter.image);
-    expect(screen.getByText(/Status: Alive/u)).toBeInTheDocument();
-    expect(screen.getByText(/Species: Human/u)).toBeInTheDocument();
+    expect(screen.getByText('Alive', { selector: 'strong' })).toBeInTheDocument();
+    expect(screen.getByText('Status')).toBeInTheDocument();
+
+    expect(screen.getByText('Human')).toBeInTheDocument();
+    expect(screen.getByText('Species')).toBeInTheDocument();
   });
 });
 
 describe('CharacterPage navigation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+
     mockedUseCharacter.mockReturnValue(makeHookResult({ character: mockCharacter }));
   });
 
-  it('close link points to /characters', async () => {
+  it('renders a link to the characters list', async () => {
     await renderPage();
 
-    const link = screen.getByRole('link', { name: /close/iu });
+    const link = screen.getByRole('link', {
+      name: /back to characters/iu,
+    });
+
     const href = link.getAttribute('href');
+
     expect(href).not.toBeNull();
 
     const url = new URL(href!, 'http://localhost');
+
     expect(url.pathname).toBe('/characters');
   });
 
-  it('preserves page and search query params in close link', async () => {
+  it('preserves page and search query params in the back link', async () => {
     await renderPage({ page: 3, search: 'rick' });
 
-    const link = screen.getByRole('link', { name: /close/iu });
+    const link = screen.getByRole('link', {
+      name: /back to characters/iu,
+    });
+
     const href = link.getAttribute('href');
+
     expect(href).not.toBeNull();
 
     const url = new URL(href!, 'http://localhost');
+
     expect(url.searchParams.get('page')).toBe('3');
     expect(url.searchParams.get('search')).toBe('rick');
   });
 
-  it('navigates to /characters and preserves query params after Close click', async () => {
-    const { router } = await renderPage({ page: 3, search: 'rick' });
+  it('navigates to characters list and preserves query params', async () => {
+    const { router } = await renderPage({
+      page: 3,
+      search: 'rick',
+    });
 
-    const link = screen.getByRole('link', { name: /close/iu });
+    const link = screen.getByRole('link', {
+      name: /back to characters/iu,
+    });
+
     fireEvent.click(link);
 
     await waitFor(() => {
@@ -158,6 +189,7 @@ describe('CharacterPage navigation', () => {
     });
 
     expect(router.state.location.pathname).toBe('/characters');
+
     expect(router.state.location.search).toMatchObject({
       page: 3,
       search: 'rick',

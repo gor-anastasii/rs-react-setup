@@ -56,3 +56,8 @@
 
 - **Decision:** Add a global not-found page for unmatched routes.
 - **Reason:** Provide a consistent user-friendly fallback when a requested URL does not match any application route.
+
+#### Visual design
+
+- **Decision:** Use a playful cartoon-inspired glassmorphism design with purple gradients, translucent surfaces, and mint accents.
+- **Reason:** Create a consistent, visually engaging and responsive interface while preserving the existing routing and application logic.

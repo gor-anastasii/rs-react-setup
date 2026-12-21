@@ -71,7 +71,6 @@ async function renderPage(props: PageProps = {}) {
     component: () => <CharactersPage {...defaultProps} />,
   });
 
-  // Маршрут-заглушка: CharacterCard рендерит <Link to="/characters/$characterId">.
   const characterRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/characters/$characterId',
@@ -103,8 +102,13 @@ describe('CharactersPage rendering states', () => {
 
     await renderPage();
 
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
-    expect(screen.queryByText('Nothing found')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Travelling through dimensions...',
+      }),
+    ).toBeInTheDocument();
+
+    expect(screen.queryByText('No characters found')).not.toBeInTheDocument();
   });
 
   it('shows error message', async () => {
@@ -112,43 +116,67 @@ describe('CharactersPage rendering states', () => {
 
     await renderPage();
 
-    expect(screen.getByText(/Network error/u)).toBeInTheDocument();
-    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Network error');
+
+    expect(screen.queryByText('Travelling through dimensions...')).not.toBeInTheDocument();
   });
 
   it('shows empty state when no characters and no error', async () => {
-    mockedUseCharacters.mockReturnValue(makeHookResult({ characters: [], totalPages: 1 }));
+    mockedUseCharacters.mockReturnValue(
+      makeHookResult({
+        characters: [],
+        totalPages: 1,
+      }),
+    );
 
     await renderPage();
 
-    expect(screen.getByText('Nothing found')).toBeInTheDocument();
-    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: 'No characters found',
+      }),
+    ).toBeInTheDocument();
+
+    expect(screen.queryByText('Travelling through dimensions...')).not.toBeInTheDocument();
   });
 
   it('renders character cards on success', async () => {
     mockedUseCharacters.mockReturnValue(
-      makeHookResult({ characters: mockCharacters, totalPages: 5 }),
+      makeHookResult({
+        characters: mockCharacters,
+        totalPages: 5,
+      }),
     );
 
     await renderPage();
 
     expect(await screen.findByText('Rick Sanchez')).toBeInTheDocument();
+
     expect(screen.getByText('Morty Smith')).toBeInTheDocument();
-    expect(screen.queryByText('Nothing found')).not.toBeInTheDocument();
-    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+
+    expect(screen.queryByText('No characters found')).not.toBeInTheDocument();
+
+    expect(screen.queryByText('Travelling through dimensions...')).not.toBeInTheDocument();
   });
 });
 
 describe('CharactersPage interactions', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+
     mockedUseCharacters.mockReturnValue(
-      makeHookResult({ characters: mockCharacters, totalPages: 5 }),
+      makeHookResult({
+        characters: mockCharacters,
+        totalPages: 5,
+      }),
     );
   });
 
   it('passes page and search to useCharacters', async () => {
-    await renderPage({ page: 2, search: 'rick' });
+    await renderPage({
+      page: 2,
+      search: 'rick',
+    });
 
     expect(mockedUseCharacters).toHaveBeenCalledWith(2, 'rick');
   });
@@ -156,7 +184,10 @@ describe('CharactersPage interactions', () => {
   it('calls onPageChange when Next is clicked', async () => {
     const { props } = await renderPage({ page: 2 });
 
-    const nextButton = screen.getByRole('button', { name: /next/iu });
+    const nextButton = screen.getByRole('button', {
+      name: /next/iu,
+    });
+
     fireEvent.click(nextButton);
 
     expect(props.onPageChange).toHaveBeenCalledTimes(1);
@@ -166,9 +197,14 @@ describe('CharactersPage interactions', () => {
   it('calls onSearchChange when search input changes', async () => {
     const { props } = await renderPage();
 
-    fireEvent.change(screen.getByPlaceholderText('Search characters'), {
-      target: { value: 'morty' },
-    });
+    fireEvent.change(
+      screen.getByRole('searchbox', {
+        name: 'Search characters',
+      }),
+      {
+        target: { value: 'morty' },
+      },
+    );
 
     expect(props.onSearchChange).toHaveBeenCalledTimes(1);
     expect(props.onSearchChange).toHaveBeenCalledWith('morty');

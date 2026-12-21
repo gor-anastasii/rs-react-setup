@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import CharacterDetails from '../components/CharacterDetails';
 import { useCharacter } from '../hooks/useCharacter';
 
 type CharacterPageProps = {
@@ -7,30 +8,39 @@ type CharacterPageProps = {
   search: string;
 };
 
-const CharacterPage = ({ characterId, page, search }: CharacterPageProps) => {
+function CharacterLoading() {
+  return (
+    <output className="state-card glass detail-state">
+      <span className="state-emoji">🌀</span>
+      <h2>Finding this character...</h2>
+    </output>
+  );
+}
+
+function CharacterError({ message }: { message: string }) {
+  return (
+    <div className="state-card glass detail-state" role="alert">
+      <span className="state-emoji">😵</span>
+      <h2>Character not found</h2>
+      <p>{message}</p>
+    </div>
+  );
+}
+
+function CharacterPage({ characterId, page, search }: CharacterPageProps) {
   const { character, loading, error } = useCharacter(characterId);
 
   return (
-    <main>
-      <h1>Character</h1>
-
-      <Link to="/characters" search={{ page, search }}>
-        Close
+    <section className="character-detail-page">
+      <Link to="/characters" search={{ page, search }} className="back-link">
+        ← Back to characters
       </Link>
 
-      {loading && <p>Loading...</p>}
-      {error && <p>Error: {error}</p>}
-
-      {character && (
-        <article>
-          <img src={character.image} alt={character.name} />
-          <h2>{character.name}</h2>
-          <p>Status: {character.status}</p>
-          <p>Species: {character.species}</p>
-        </article>
-      )}
-    </main>
+      {loading && <CharacterLoading />}
+      {error && <CharacterError message={error} />}
+      {character && <CharacterDetails character={character} page={page} search={search} />}
+    </section>
   );
-};
+}
 
 export default CharacterPage;

@@ -17,23 +17,27 @@ describe('not found route', () => {
 
     render(<RouterProvider router={router} />);
 
-    expect(screen.getByRole('heading', { name: /404 — Page Not Found/u })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('heading', {
+        name: "This dimension doesn't exist.",
+      }),
+    ).toBeInTheDocument();
   });
 
-  it("navigates to home when 'Go to home page' is clicked", async () => {
+  it("navigates to home when 'Return home' is clicked", async () => {
     const router = createTestRouter('/some-unknown-page');
     await router.load();
 
     render(<RouterProvider router={router} />);
 
-    fireEvent.click(screen.getByRole('link', { name: /go to home page/iu }));
+    fireEvent.click(screen.getByRole('link', { name: /return home/iu }));
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/');
     });
 
-    expect(
-      screen.queryByRole('heading', { name: /404 — Page Not Found/u }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '404' })).not.toBeInTheDocument();
   });
 });

@@ -4,12 +4,14 @@ import Pagination from './Pagination';
 
 function renderPagination(page: number, totalPages: number) {
   const onPageChange = vi.fn();
+
   render(<Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />);
+
   return onPageChange;
 }
 
-const previous = () => screen.getByRole('button', { name: 'Previous page' });
-const next = () => screen.getByRole('button', { name: 'Next page' });
+const previous = () => screen.getByRole('button', { name: /previous/i });
+const next = () => screen.getByRole('button', { name: /next/i });
 
 afterEach(() => {
   cleanup();
@@ -18,8 +20,11 @@ afterEach(() => {
 describe('Pagination display and clicks', () => {
   it('shows the current page and total pages', () => {
     renderPagination(2, 5);
+    const pagination = screen.getByRole('navigation', {
+      name: 'Character pages',
+    });
 
-    expect(screen.getByText('Page 2 of 5')).toBeInTheDocument();
+    expect(pagination.querySelector('.pagination-info')).toHaveTextContent('2 / 5');
   });
 
   it('calls onPageChange with page + 1 when Next is clicked', () => {
@@ -49,6 +54,7 @@ describe('Pagination boundaries', () => {
     expect(next()).toBeEnabled();
 
     fireEvent.click(previous());
+
     expect(onPageChange).not.toHaveBeenCalled();
   });
 
@@ -59,6 +65,7 @@ describe('Pagination boundaries', () => {
     expect(previous()).toBeEnabled();
 
     fireEvent.click(next());
+
     expect(onPageChange).not.toHaveBeenCalled();
   });
 

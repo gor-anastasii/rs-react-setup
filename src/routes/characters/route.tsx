@@ -36,22 +36,27 @@ function CharactersLayout() {
   const navigate = Route.useNavigate();
 
   return (
-    <>
-      <CharactersPage
-        page={page ?? 1}
-        search={search}
-        onPageChange={(nextPage) =>
-          navigate({
-            search: (prev) => ({ ...prev, page: nextPage }),
-          })
-        }
-        onSearchChange={(nextSearch) =>
-          navigate({
-            search: (prev) => ({ ...prev, search: nextSearch, page: 1 }),
-          })
-        }
-      />
-      <Outlet />
-    </>
+    <main className="page-container catalog-page">
+      <div className="catalog-layout">
+        <CharactersPage
+          page={page ?? 1}
+          search={search}
+          onPageChange={(nextPage) =>
+            navigate({
+              search: (prev) => ({ ...prev, page: nextPage }),
+            })
+          }
+          onSearchChange={(nextSearch) =>
+            navigate({
+              search: (prev) => ({ ...prev, search: nextSearch, page: 1 }),
+            })
+          }
+        />
+
+        <aside className="character-detail-slot" aria-label="Character details">
+          <Outlet />
+        </aside>
+      </div>
+    </main>
   );
 }
