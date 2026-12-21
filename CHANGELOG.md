@@ -61,3 +61,11 @@
 
 - **Decision:** Use a playful cartoon-inspired glassmorphism design with purple gradients, translucent surfaces, and mint accents.
 - **Reason:** Create a consistent, visually engaging and responsive interface while preserving the existing routing and application logic.
+
+## 2026-12-22 — Pagination E2E assertions
+
+- **Did:** Defined assertions for the pagination E2E scenario.
+- **Options considered:** URL + list content; URL + specific character.
+- **Decision & justification:** URL + list content — проверяю переход по URL и наличие карточек, не привязывая тест к конкретным данным API.
+- **Concepts explained:** Playwright role-based locators and user-visible assertions.
+- **TODO:** Implement pagination E2E test.
