@@ -51,3 +51,8 @@
 
 - **Decision:** Add an About page at `/about` using TanStack Router file-based routing.
 - **Reason:** Provide a dedicated informational page and cover navigation to a static route.
+
+#### Not Found page
+
+- **Decision:** Add a global not-found page for unmatched routes.
+- **Reason:** Provide a consistent user-friendly fallback when a requested URL does not match any application route.
