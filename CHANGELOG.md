@@ -41,3 +41,8 @@
 - Implement URL-synchronized pagination and search.
 - Add unit tests with Vitest and React Testing Library.
 - Add end-to-end tests with Playwright.
+
+#### Unit testing strategy
+
+- **Decision:** Mock the global `fetch` API in unit tests.
+- **Reason:** This allows tests to simulate API responses with small response objects, verify request URLs and parameters, and test successful and failed network requests without making real HTTP calls.

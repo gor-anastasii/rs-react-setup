@@ -17,8 +17,6 @@ const mockCharacter: Character = {
   image: 'https://rickandmortyapi.com/api/character/avatar/1.jpeg',
   status: 'Alive',
   species: 'Human',
-  // если тип Character требует остальные поля (origin, location, episode и т.п.),
-  // допиши их здесь — TypeScript сам подскажет, каких не хватает.
 };
 
 async function renderCard() {
@@ -32,7 +30,6 @@ async function renderCard() {
     component: () => <CharacterCard character={mockCharacter} page={2} search="rick" />,
   });
 
-  // Маршрут-заглушка, чтобы роутер мог разрезолвить `to="/characters/$characterId"`.
   const characterRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/characters/$characterId',
