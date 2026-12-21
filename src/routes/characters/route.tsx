@@ -6,7 +6,7 @@ type CharacterSearch = {
   search: string;
 };
 
-function validateCharacterSearch(search: Record<string, unknown>): CharacterSearch {
+export function validateCharacterSearch(search: Record<string, unknown>): CharacterSearch {
   const pageNumber = Number(search.page);
 
   return {
