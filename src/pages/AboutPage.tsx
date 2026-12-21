@@ -1,0 +1,10 @@
+const AboutPage = () => {
+  return (
+    <main>
+      <h1>About</h1>
+      <p>Coming soon</p>
+    </main>
+  );
+};
+
+export default AboutPage;

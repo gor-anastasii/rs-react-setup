@@ -46,3 +46,8 @@
 
 - **Decision:** Mock the global `fetch` API in unit tests.
 - **Reason:** This allows tests to simulate API responses with small response objects, verify request URLs and parameters, and test successful and failed network requests without making real HTTP calls.
+
+#### About page
+
+- **Decision:** Add an About page at `/about` using TanStack Router file-based routing.
+- **Reason:** Provide a dedicated informational page and cover navigation to a static route.
